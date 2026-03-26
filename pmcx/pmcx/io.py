@@ -262,9 +262,7 @@ def loadmch(fname, dataformat="float32", endian="little"):
 
             # Convert savedetflag to binary and create detflag array
             detflag_int = savedetflag & (2**8 - 1)  # bitand operation
-            detflag = [
-                (detflag_int >> i) & 1 for i in range(8)
-            ]  # convert to binary array
+            detflag = [(detflag_int >> i) & 1 for i in range(8)]  # convert to binary array
 
             if endian == "little":
                 detflag = detflag[::-1]  # flip for little endian (equivalent to fliplr)
@@ -272,8 +270,7 @@ def loadmch(fname, dataformat="float32", endian="little"):
             # Define data length array
             datalen = [1, hd[1], hd[1], hd[1], 3, 3, 1, 4]
             datlen = [
-                detflag[i] * datalen[i] if i < len(detflag) else 0
-                for i in range(len(datalen))
+                detflag[i] * datalen[i] if i < len(detflag) else 0 for i in range(len(datalen))
             ]
 
             # Read photon data
@@ -292,12 +289,8 @@ def loadmch(fname, dataformat="float32", endian="little"):
                 end_col = sum(datlen[:3])
                 dat[:, start_col:end_col] = dat[:, start_col:end_col] * unitmm
             elif savedetflag == 0:
-                start_col = (
-                    1 + hd[1]
-                )  # 2 + hd[1] - 1 (converting from 1-based to 0-based)
-                end_col = (
-                    1 + 2 * hd[1]
-                )  # 1 + 2*hd[1] - 1 (converting from 1-based to 0-based)
+                start_col = 1 + hd[1]  # 2 + hd[1] - 1 (converting from 1-based to 0-based)
+                end_col = 1 + 2 * hd[1]  # 1 + 2*hd[1] - 1 (converting from 1-based to 0-based)
                 dat[:, start_col:end_col] = dat[:, start_col:end_col] * unitmm
 
             # Append data
@@ -341,9 +334,7 @@ def loadmch(fname, dataformat="float32", endian="little"):
                     or header[3] != current_header[3]
                     or header[7] != current_header[7]
                 ):
-                    raise ValueError(
-                        "loadmch can only load data generated from a single session"
-                    )
+                    raise ValueError("loadmch can only load data generated from a single session")
                 else:
                     # Accumulate totalphoton, detectedphoton, savedphoton
                     header[4] += current_header[4]  # totalphoton
@@ -510,9 +501,7 @@ def mcx2json(cfg, filestub):
             Optode["Detector"] = [Optode["Detector"][0]]
 
     if "srcpattern" in cfg and cfg["srcpattern"] is not None:
-        Optode["Source"]["Pattern"] = np.array(
-            cfg["srcpattern"], dtype=np.float32
-        ).tolist()
+        Optode["Source"]["Pattern"] = np.array(cfg["srcpattern"], dtype=np.float32).tolist()
 
     # Define the domain and optical properties
     Domain = {}
@@ -619,7 +608,7 @@ def mcx2json(cfg, filestub):
     Session = copycfg(cfg, "issavedet", Session, "DoPartialPath")
     Session = copycfg(cfg, "issaveexit", Session, "DoSaveExit")
     Session = copycfg(cfg, "issaveseed", Session, "DoSaveSeed")
-    Session = copycfg(cfg, "isnormalize", Session, "DoNormalize")
+    Session = copycfg(cfg, "isnormalized", Session, "DoNormalize")
     Session = copycfg(cfg, "outputformat", Session, "OutputFormat")
     Session = copycfg(cfg, "outputtype", Session, "OutputType")
     Session = copycfg(cfg, "debuglevel", Session, "Debug")
@@ -757,9 +746,7 @@ def json2mcx(filename):
                 else:
                     pattern_data = np.array(pattern["Data"], dtype=np.float32)
 
-                cfg["srcpattern"] = pattern_data.reshape(
-                    (pattern["Nx"], pattern["Ny"], nz)
-                )
+                cfg["srcpattern"] = pattern_data.reshape((pattern["Nx"], pattern["Ny"], nz))
 
         if (
             "Detector" in json_data["Optode"]
@@ -913,15 +900,9 @@ def json2mcx(filename):
         cfg = icopycfg(cfg, "autopilot", json_data["Session"], "DoAutoThread")
         cfg = icopycfg(cfg, "seed", json_data["Session"], "RNGSeed")
 
-        if (
-            "seed" in cfg
-            and isinstance(cfg["seed"], str)
-            and re.search(r"\.mch$", cfg["seed"])
-        ):
+        if "seed" in cfg and isinstance(cfg["seed"], str) and re.search(r"\.mch$", cfg["seed"]):
             # Would need to implement loadmch function for MCH file support
-            raise NotImplementedError(
-                "MCH file format not implemented - requires loadmch function"
-            )
+            raise NotImplementedError("MCH file format not implemented - requires loadmch function")
 
         cfg = icopycfg(cfg, "nphoton", json_data["Session"], "Photons")
         cfg = icopycfg(cfg, "rootpath", json_data["Session"], "RootPath")
